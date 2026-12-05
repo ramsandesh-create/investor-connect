@@ -1,0 +1,824 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: VentureLink API - Connecting entrepreneurs and investors
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: users
+    description: User profile management
+  - name: startups
+    description: Startup/venture listings
+  - name: connections
+    description: Connection requests between users
+  - name: messages
+    description: Messaging between connected users
+  - name: interests
+    description: Investor interest in startups
+  - name: dashboard
+    description: Dashboard and analytics
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users (entrepreneurs or investors)
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [entrepreneur, investor]
+        - name: sector
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserBody"
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /startups:
+    get:
+      operationId: listStartups
+      tags: [startups]
+      summary: List startup ventures
+      parameters:
+        - name: sector
+          in: query
+          schema:
+            type: string
+        - name: stage
+          in: query
+          schema:
+            type: string
+            enum: [idea, pre_seed, seed, series_a, series_b, growth]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of startups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Startup"
+    post:
+      operationId: createStartup
+      tags: [startups]
+      summary: Create a startup listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStartupBody"
+      responses:
+        "201":
+          description: Created startup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Startup"
+
+  /startups/{id}:
+    get:
+      operationId: getStartup
+      tags: [startups]
+      summary: Get a startup by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Startup detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Startup"
+    put:
+      operationId: updateStartup
+      tags: [startups]
+      summary: Update a startup listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStartupBody"
+      responses:
+        "200":
+          description: Updated startup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Startup"
+    delete:
+      operationId: deleteStartup
+      tags: [startups]
+      summary: Delete a startup listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /connections:
+    get:
+      operationId: listConnections
+      tags: [connections]
+      summary: List connections for a user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, accepted, rejected]
+      responses:
+        "200":
+          description: List of connections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Connection"
+    post:
+      operationId: createConnection
+      tags: [connections]
+      summary: Send a connection request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConnectionBody"
+      responses:
+        "201":
+          description: Connection request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connection"
+
+  /connections/{id}:
+    put:
+      operationId: updateConnection
+      tags: [connections]
+      summary: Accept or reject a connection request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateConnectionBody"
+      responses:
+        "200":
+          description: Updated connection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connection"
+
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages between two users
+      parameters:
+        - name: senderId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: receiverId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: createMessage
+      tags: [messages]
+      summary: Send a message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMessageBody"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /interests:
+    get:
+      operationId: listInterests
+      tags: [interests]
+      summary: List investor interests in startups
+      parameters:
+        - name: investorId
+          in: query
+          schema:
+            type: integer
+        - name: startupId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of interests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Interest"
+    post:
+      operationId: createInterest
+      tags: [interests]
+      summary: Express interest in a startup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInterestBody"
+      responses:
+        "201":
+          description: Interest created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Interest"
+
+  /interests/{id}:
+    delete:
+      operationId: deleteInterest
+      tags: [interests]
+      summary: Remove interest in a startup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get platform-wide stats
+      responses:
+        "200":
+          description: Platform statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/featured:
+    get:
+      operationId: getFeaturedStartups
+      tags: [dashboard]
+      summary: Get featured/trending startups
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 6
+      responses:
+        "200":
+          description: Featured startups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Startup"
+
+  /dashboard/sector-breakdown:
+    get:
+      operationId: getSectorBreakdown
+      tags: [dashboard]
+      summary: Breakdown of startups by sector
+      responses:
+        "200":
+          description: Sector breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SectorCount"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent platform activity feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [entrepreneur, investor]
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        location:
+          type: string
+        sector:
+          type: string
+        linkedinUrl:
+          type: string
+        websiteUrl:
+          type: string
+        investmentRange:
+          type: string
+          description: For investors e.g. "$10K - $100K"
+        portfolioSize:
+          type: integer
+          description: Number of investments made (investors only)
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, email, role, createdAt]
+
+    CreateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [entrepreneur, investor]
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        location:
+          type: string
+        sector:
+          type: string
+        linkedinUrl:
+          type: string
+        websiteUrl:
+          type: string
+        investmentRange:
+          type: string
+        portfolioSize:
+          type: integer
+      required: [name, email, role]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        location:
+          type: string
+        sector:
+          type: string
+        linkedinUrl:
+          type: string
+        websiteUrl:
+          type: string
+        investmentRange:
+          type: string
+        portfolioSize:
+          type: integer
+
+    Startup:
+      type: object
+      properties:
+        id:
+          type: integer
+        founderId:
+          type: integer
+        founderName:
+          type: string
+        founderAvatarUrl:
+          type: string
+        name:
+          type: string
+        tagline:
+          type: string
+        description:
+          type: string
+        sector:
+          type: string
+        stage:
+          type: string
+          enum: [idea, pre_seed, seed, series_a, series_b, growth]
+        fundingGoal:
+          type: number
+        fundingRaised:
+          type: number
+        logoUrl:
+          type: string
+        websiteUrl:
+          type: string
+        pitchDeckUrl:
+          type: string
+        teamSize:
+          type: integer
+        interestCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, founderId, name, tagline, sector, stage, createdAt]
+
+    CreateStartupBody:
+      type: object
+      properties:
+        founderId:
+          type: integer
+        name:
+          type: string
+        tagline:
+          type: string
+        description:
+          type: string
+        sector:
+          type: string
+        stage:
+          type: string
+          enum: [idea, pre_seed, seed, series_a, series_b, growth]
+        fundingGoal:
+          type: number
+        logoUrl:
+          type: string
+        websiteUrl:
+          type: string
+        pitchDeckUrl:
+          type: string
+        teamSize:
+          type: integer
+      required: [founderId, name, tagline, sector, stage]
+
+    UpdateStartupBody:
+      type: object
+      properties:
+        name:
+          type: string
+        tagline:
+          type: string
+        description:
+          type: string
+        sector:
+          type: string
+        stage:
+          type: string
+          enum: [idea, pre_seed, seed, series_a, series_b, growth]
+        fundingGoal:
+          type: number
+        fundingRaised:
+          type: number
+        logoUrl:
+          type: string
+        websiteUrl:
+          type: string
+        pitchDeckUrl:
+          type: string
+        teamSize:
+          type: integer
+
+    Connection:
+      type: object
+      properties:
+        id:
+          type: integer
+        requesterId:
+          type: integer
+        requesterName:
+          type: string
+        requesterAvatarUrl:
+          type: string
+        receiverId:
+          type: integer
+        receiverName:
+          type: string
+        receiverAvatarUrl:
+          type: string
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, requesterId, receiverId, status, createdAt]
+
+    CreateConnectionBody:
+      type: object
+      properties:
+        requesterId:
+          type: integer
+        receiverId:
+          type: integer
+        message:
+          type: string
+      required: [requesterId, receiverId]
+
+    UpdateConnectionBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [accepted, rejected]
+      required: [status]
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        senderAvatarUrl:
+          type: string
+        receiverId:
+          type: integer
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, senderId, receiverId, content, createdAt]
+
+    CreateMessageBody:
+      type: object
+      properties:
+        senderId:
+          type: integer
+        receiverId:
+          type: integer
+        content:
+          type: string
+      required: [senderId, receiverId, content]
+
+    Interest:
+      type: object
+      properties:
+        id:
+          type: integer
+        investorId:
+          type: integer
+        investorName:
+          type: string
+        startupId:
+          type: integer
+        startupName:
+          type: string
+        note:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, investorId, startupId, createdAt]
+
+    CreateInterestBody:
+      type: object
+      properties:
+        investorId:
+          type: integer
+        startupId:
+          type: integer
+        note:
+          type: string
+      required: [investorId, startupId]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalStartups:
+          type: integer
+        totalInvestors:
+          type: integer
+        totalEntrepreneurs:
+          type: integer
+        totalConnections:
+          type: integer
+        totalFundingGoal:
+          type: number
+        totalFundingRaised:
+          type: number
+        recentStartups:
+          type: integer
+          description: Startups created in the last 30 days
+      required: [totalStartups, totalInvestors, totalEntrepreneurs, totalConnections]
+
+    SectorCount:
+      type: object
+      properties:
+        sector:
+          type: string
+        count:
+          type: integer
+      required: [sector, count]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [new_startup, new_connection, new_interest, new_user]
+        description:
+          type: string
+        actorName:
+          type: string
+        actorAvatarUrl:
+          type: string
+        targetName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, type, description, createdAt]
